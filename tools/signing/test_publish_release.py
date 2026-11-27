@@ -78,10 +78,10 @@ class PublicationTest(unittest.TestCase):
             (binary / 'gh').chmod(0o755)
             output = root / 'build/danmaku-release'
             output.mkdir(parents=True)
-            (output / 'jellyfin-danmaku-200001.apk').write_bytes(b'apk')
+            (output / 'jellyfin-danmaku-200101.apk').write_bytes(b'apk')
             env = os.environ | dict(TEST_MODE=mode, RUNNER_TEMP=temp,
                 GITHUB_REPOSITORY='owner/repo', GITHUB_SHA='checked-commit',
-                RELEASE_TAG='v0.20.0-danmaku.1', RELEASE_APK='jellyfin-danmaku-200001.apk',
+                RELEASE_TAG='v0.20.1-danmaku.1', RELEASE_APK='jellyfin-danmaku-200101.apk',
                 GITHUB_STEP_SUMMARY=str(root / 'summary'), PATH=str(binary) + ':' + os.environ['PATH'])
             result = subprocess.run(['bash', str(SCRIPT)], cwd=root, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode == 0, success, result.stderr)
