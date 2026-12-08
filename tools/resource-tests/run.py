@@ -80,16 +80,16 @@ lookups = {}
 for file in (root / 'app/src/main').rglob('*'):
     if file.suffix not in {'.java', '.kt'}:
         continue
-    source = file.read_text()
+    source = file.read_text(encoding="utf-8")
     count = len(re.findall(r'\b(?:getQuantityString|getQuantityText|pluralStringResource)\s*\(', source))
     if count:
-        key = str(file.relative_to(source_root)) if file.is_relative_to(source_root) else str(file.relative_to(root))
+        key = file.relative_to(source_root if file.is_relative_to(source_root) else root).as_posix()
         lookups[key] = count
     if re.search(r'\bPluralRules\b', source):
         errors.append(f'{file.relative_to(root)}: review decimal-only annotations before introducing custom plural selection')
 if lookups != expected_lookups:
     errors.append('Plural lookup paths changed; review integer-only selection before updating the inventory')
-wrapper = re.sub(r'\s+', '', (source_root / 'util/ContextExtensions.kt').read_text())
+wrapper = re.sub(r'\s+', '', (source_root / 'util/ContextExtensions.kt').read_text(encoding='utf-8'))
 if 'funContext.getQuantityString(@PluralsResid:Int,quantity:Number,varargargs:Any)=resources.getQuantityString(id,quantity.toInt(),quantity,*args)' not in wrapper:
     errors.append('Plural Number wrapper must retain the reviewed integer quantity conversion')
 
