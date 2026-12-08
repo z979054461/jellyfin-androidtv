@@ -108,7 +108,7 @@ class ReleaseVerificationTest(unittest.TestCase):
                          patch('verify_release_apk.subprocess.run', side_effect=outputs), \
                          contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                         self.assertEqual(main(), 0 if stage == 'success' else 1)
-                    self.assertEqual((root / 'build/danmaku-release/jellyfin-danmaku-200101.apk').exists(), stage == 'success')
+                    self.assertEqual((root / 'build/danmaku-release/jellyfin-danmaku-200201.apk').exists(), stage == 'success')
                 finally:
                     os.chdir(original)
 

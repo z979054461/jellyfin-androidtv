@@ -50,8 +50,8 @@ find_release
 if [ -z "$RELEASE_ID" ]; then
   # Keep partial uploads private; never replace an existing draft or its assets.
   gh release create "$RELEASE_TAG" --verify-tag --draft \
-    --title 'Jellyfin TV 0.20.0 弹幕定制版 1' \
-    --notes-file docs/releases/danmaku-0.20.1-1.md \
+    --title 'Jellyfin TV 0.20.2 弹幕定制版 1' \
+    --notes-file docs/releases/danmaku-0.20.2-1.md \
     "build/danmaku-release/$RELEASE_APK"
   find_release
 fi

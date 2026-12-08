@@ -51,7 +51,7 @@ class ReleaseStateTest(unittest.TestCase):
                 gh.write_text(MOCK)
                 gh.chmod(0o755)
                 env = os.environ | dict(TEST_MODE=mode, RUNNER_TEMP=temp, GITHUB_REPOSITORY='owner/repo',
-                    RELEASE_TAG='v0.20.1-danmaku.1', RELEASE_APK='jellyfin-danmaku-200101.apk',
+                    RELEASE_TAG='v0.20.2-danmaku.1', RELEASE_APK='jellyfin-danmaku-200201.apk',
                     GITHUB_SHA='a'*40, GITHUB_OUTPUT=str(root/'output'), GITHUB_STEP_SUMMARY=str(root/'summary'),
                     PATH=str(root/'bin')+':'+os.environ['PATH'])
                 result = subprocess.run(['bash', str(SCRIPT)], env=env, capture_output=True, text=True)

@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 PACKAGE = "io.github.z979054461.jellyfin.danmaku"
-VERSION_CODE = 200101
-VERSION_NAME = "0.20.1-danmaku.1"
+VERSION_CODE = 200201
+VERSION_NAME = "0.20.2-danmaku.1"
 
 
 class VerificationError(Exception):
@@ -99,7 +99,7 @@ def main():
         if output.exists():
             shutil.rmtree(output)
         output.mkdir(parents=True)
-        shutil.copyfile(apk, output / "jellyfin-danmaku-200101.apk")
+        shutil.copyfile(apk, output / "jellyfin-danmaku-200201.apk")
     except VerificationError as error:
         print(f"Release verification failed: {error}", file=sys.stderr)
         return 1

@@ -28,8 +28,8 @@ jobs:
         id: state
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: v0.20.1-danmaku.1
-          RELEASE_APK: jellyfin-danmaku-200101.apk
+          RELEASE_TAG: v0.20.2-danmaku.1
+          RELEASE_APK: jellyfin-danmaku-200201.apk
         run: bash tools/signing/check_release_state.sh
   release:
     needs: release-state
@@ -38,8 +38,8 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_TAG: v0.20.1-danmaku.1
-      RELEASE_APK: jellyfin-danmaku-200101.apk
+      RELEASE_TAG: v0.20.2-danmaku.1
+      RELEASE_APK: jellyfin-danmaku-200201.apk
     defaults:
       run:
         shell: bash
