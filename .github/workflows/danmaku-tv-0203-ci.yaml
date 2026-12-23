@@ -1,0 +1,68 @@
+name: Danmaku TV candidate CI
+
+on:
+  push:
+    branches:
+      - work/jellyfin-tv-0203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jellyfin-tv-0203-candidate
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.repository == 'z979054461/jellyfin-androidtv' && github.ref == 'refs/heads/work/jellyfin-tv-0203' && github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out exact pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify isolated candidate source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/work/jellyfin-tv-0203
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 4417f7376b021bd84a1cfbd26350cae4c646ea4c
+          test -z "$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/**')"
+          test "$(git ls-tree -r --name-only HEAD .github/workflows)" = ".github/workflows/danmaku-tv-0203-ci.yaml"
+      - name: Set up Temurin Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version-file: .tools-versions
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-disabled: true
+      - name: Verify tooling and playback policies
+        shell: bash
+        run: |
+          bash tools/ci/prepare-android-tools.sh
+          python3 tools/ci/test_android_tools.py
+          python3 tools/resource-tests/run.py
+          bash tools/danmaku-tests/run.sh
+          bash tools/update-tests/run.sh
+          sh tools/network-tests/run.sh
+          sh tools/network-label-tests/run.sh
+          sh tools/hold-speed-tests/run.sh
+          sh tools/installer-tests/run.sh
+      - name: Test and assemble unsigned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -Pjellyfin.version=0.20.3-danmaku.1 :app:testDebugUnitTest :app:assembleRelease --no-daemon
+          mapfile -t apks < <(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*-unsigned.apk')
+          test "${#apks[@]}" = 1
+          badging="$("$RELEASE_BUILD_TOOLS/aapt" dump badging "${apks[0]}")"
+          [[ "$badging" == *"package: name='io.github.z979054461.jellyfin.danmaku' versionCode='200301' versionName='0.20.3-danmaku.1'"* ]]
+          if "$RELEASE_BUILD_TOOLS/apksigner" verify "${apks[0]}" >/dev/null 2>&1; then
+            echo "Unexpected signed candidate; failing validation."
+            exit 1
+          fi
